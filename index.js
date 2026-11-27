@@ -4,7 +4,7 @@ import "dotenv/config";
 import cors from "cors";
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 app.use(cors());
 app.use(express.json());
 
@@ -23,10 +23,61 @@ const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("wanderlustProject");
 const destinationCollection = db.collection("destinations");
 
+//client theke database e jabe
 app.post("/add-destination", async (req, res) => {
-  const data = req.body;
-  const result = await destinationCollection.insertOne(data);
+  try {
+    const {
+      name,
+      country,
+      category,
+      price,
+      duration,
+      departure,
+      imageUrl,
+      description,
+    } = req.body;
 
+    if (
+      !name?.trim() ||
+      !country?.trim() ||
+      !category?.trim() ||
+      !duration?.trim() ||
+      !departure?.trim() ||
+      !description?.trim()
+    ) {
+      return res.status(400).send({ error: "Please fill the required fields" });
+    }
+
+    //Price Type check Must
+    const priceNumber = Number(price);
+    if (!price || Number.isNaN(priceNumber) || priceNumber <= 0) {
+      return res.status(400).send({ error: "Price must be a valid number" });
+    }
+
+    //Description Check
+    if (description.trim().length > 500) {
+      return res.status(400).send({ error: "Description is too long" });
+    }
+
+    const result = await destinationCollection.insertOne({
+      name: name.trim(),
+      country: country.trim(),
+      category,
+      price: priceNumber,
+      duration: duration.trim(),
+      departure,
+      imageUrl: imageUrl?.trim() || "",
+      description: description.trim(),
+    });
+
+    res.send(result);
+  } catch (err) {
+    res.status(500).send({ error: err.message });
+  }
+});
+
+app.get("/destinations", async (req, res) => {
+  const result = await destinationCollection.find({}).toArray();
   res.send(result);
 });
 

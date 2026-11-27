@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import express from "express";
 import "dotenv/config";
 import cors from "cors";
@@ -79,6 +79,30 @@ app.post("/add-destination", async (req, res) => {
 app.get("/destinations", async (req, res) => {
   const result = await destinationCollection.find({}).toArray();
   res.send(result);
+});
+
+//Single ekta datar details er jnno
+app.get("/destination/:id", async (req, res) => {
+  const { id } = req.params;
+  const result = await destinationCollection.findOne({
+    _id: new ObjectId(id),
+  });
+  res.send(result);
+});
+
+//Data edit Korar jnno
+app.patch("/destination/:id", async (req, res) => {
+  const { id } = req.params;
+  const updatedData = req.body;
+  const result = await destinationCollection.updateOne(
+    {
+      _id: new ObjectId(id),
+    },
+    {
+      $set: updatedData,
+    },
+  );
+  res.status(200).send(result);
 });
 
 app.get("/", (req, res) => {

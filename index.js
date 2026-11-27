@@ -105,6 +105,15 @@ app.patch("/destination/:id", async (req, res) => {
   res.status(200).send(result);
 });
 
+//Delete er jnno:
+app.delete("/destination/:id", async (req, res) => {
+  const { id } = req.params;
+  const result = await destinationCollection.deleteOne({
+    _id: new ObjectId(id),
+  });
+  res.send(result);
+});
+
 app.get("/", (req, res) => {
   res.send({ msg: "Server is running fine!" });
 });

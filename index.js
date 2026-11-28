@@ -22,27 +22,19 @@ export async function connectToMongoDB() {
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("wanderlustProject");
 const destinationCollection = db.collection("destinations");
+const bookingCollection = db.collection("bookings");
 
 //client theke database e jabe
 app.post("/add-destination", async (req, res) => {
   try {
-    const {
-      name,
-      country,
-      category,
-      price,
-      duration,
-      departure,
-      imageUrl,
-      description,
-    } = req.body;
+    const { name, country, category, price, duration, imageUrl, description } =
+      req.body;
 
     if (
       !name?.trim() ||
       !country?.trim() ||
       !category?.trim() ||
       !duration?.trim() ||
-      !departure?.trim() ||
       !description?.trim()
     ) {
       return res.status(400).send({ error: "Please fill the required fields" });
@@ -65,7 +57,6 @@ app.post("/add-destination", async (req, res) => {
       category,
       price: priceNumber,
       duration: duration.trim(),
-      departure,
       imageUrl: imageUrl?.trim() || "",
       description: description.trim(),
     });
@@ -112,6 +103,24 @@ app.delete("/destination/:id", async (req, res) => {
     _id: new ObjectId(id),
   });
   res.send(result);
+});
+
+//Bookings
+app.post("/bookings", async (req, res) => {
+  try {
+    const data = req.body;
+
+    console.log("Booking Data:", data);
+
+    const result = await bookingCollection.insertOne(data);
+
+    res.status(201).send(result);
+  } catch (err) {
+    res.status(500).send({
+      message: "Failed to create booking",
+      error: err.message,
+    });
+  }
 });
 
 app.get("/", (req, res) => {

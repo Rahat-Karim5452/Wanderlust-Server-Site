@@ -109,9 +109,6 @@ app.delete("/destination/:id", async (req, res) => {
 app.post("/bookings", async (req, res) => {
   try {
     const data = req.body;
-
-    console.log("Booking Data:", data);
-
     const result = await bookingCollection.insertOne(data);
 
     res.status(201).send(result);
@@ -121,6 +118,12 @@ app.post("/bookings", async (req, res) => {
       error: err.message,
     });
   }
+});
+
+app.get("/my-bookings/:email", async (req, res) => {
+  const { email } = req.params;
+  const result = await bookingCollection.find({ email: email }).toArray();
+  res.send(result);
 });
 
 app.get("/", (req, res) => {
